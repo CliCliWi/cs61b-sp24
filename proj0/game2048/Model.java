@@ -113,7 +113,39 @@ public class Model extends Observable {
         // TODO: Modify this.board (and perhaps this.score) to account
         // for the tilt to the Side SIDE. If the board changed, set the
         // changed local variable to true.
+        board.setViewingPerspective(side);
+        Tile x;
+        int topos;
+        //int adj; // adj indict two tiles are "adj".defualt value is 1.
+        // 相邻块前有非空位和空位可能导致不会合并
+        // 四块两两相邻的同块只有一个相邻块合并
+        // “相邻” 判断有问题。
+        for(int i=0;i<board.size();i++){
+            topos=3;
+//            adj=1;
+            for(int j=2;j>=0;j--){
+                x = board.tile(i,j);
+                if(x==null){
+//                    adj++;
+                    continue;
+                }
+                for(int s=topos;s>j;s--){
+                    if(board.tile(i,s)==null || board.tile(i,s).value()==x.value()) {
+                        topos=s;
+//                        adj++;
+                        boolean IM = board.move(i,s,x);
+                        if(IM){
+                            topos--;
+                            score += board.tile(i,s).value();
+                        }
+                        changed = true;
+                        break;
+                    }
+                }
 
+            }
+        }
+        board.setViewingPerspective(Side.NORTH);
         checkGameOver();
         if (changed) {
             setChanged();
@@ -137,6 +169,16 @@ public class Model extends Observable {
      *  Empty spaces are stored as null.
      * */
     public static boolean emptySpaceExists(Board b) {
+        for(int i=0;i<b.size();i++)
+            for(int j=0;j<b.size();j++)
+                if(b.tile(i,j)==null)
+                    return true;
+
+//        for(Tile a:b)
+//            if(a==null)
+//                return true;
+        // I notice the Board class with Iterator.Try it?
+        // I done.The testEmptySpace shows correct.
         // TODO: Fill in this function.
         return false;
     }
@@ -147,6 +189,13 @@ public class Model extends Observable {
      * given a Tile object t, we get its value with t.value().
      */
     public static boolean maxTileExists(Board b) {
+        Tile x;
+        for(int i=0;i<b.size();i++)
+            for(int j=0;j<b.size();j++) {
+                x = b.tile(i,j);
+                if (x!=null && x.value() == MAX_PIECE)
+                    return true;
+            }
         // TODO: Fill in this function.
         return false;
     }
@@ -158,6 +207,26 @@ public class Model extends Observable {
      * 2. There are two adjacent tiles with the same value.
      */
     public static boolean atLeastOneMoveExists(Board b) {
+        Tile x;
+
+        // find null tile and check two adjacent tiles cow by cow.
+        for(int i=0;i<b.size();i++)
+            for(int j=0;j<b.size()-1;j++){
+                x = b.tile(i,j);
+                if(x==null || b.tile(i,j+1)==null) return true;
+                if(x.value() == b.tile(i,j+1).value()) return true;
+            }
+
+        //find null tile and check two adjacent tiles line by line.
+        for(int i=0;i<b.size();i++)
+            for(int j=0;j<b.size()-1;j++){
+                x = b.tile(j,i);
+                if(x==null || b.tile(j+1,i)==null) return true;
+                if(x.value() == b.tile(j+1,i).value()) return true;
+            }
+
+        //emm... too ugly.
+
         // TODO: Fill in this function.
         return false;
     }
